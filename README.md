@@ -1,6 +1,6 @@
 # Cadeau De Rose
 
-Next.js frontend + Rust Admin API + Supabase application for the Cadeau De Rose storefront and back office.
+Next.js admin frontend + Rust Admin API + Supabase application for the Cadeau De Rose back office.
 
 ## Current status
 
@@ -16,7 +16,7 @@ The first working slice is implemented:
 - Row Level Security and product audit logging
 - Admin product list and responsive white luxury interface
 
-Product editing, option combinations, inventory and customer-facing catalog remain in the backlog. Next.js contains no API Route Handlers; the current admin API lives under `services/admin-api`.
+Product editing, option combinations, inventory and the remaining admin modules are in the backlog. Next.js contains no API Route Handlers; the current admin API lives under `services/admin-api`.
 
 ## Local setup
 
@@ -56,4 +56,4 @@ npm run test:admin-api
 npm run check:admin-api
 ```
 
-See [WEBSITE_PLAN.md](./WEBSITE_PLAN.md), [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) and [Admin API Contract](./docs/ADMIN_API_CONTRACT.md) for the approved planning documents.
+See [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) and [Admin API Contract](./docs/ADMIN_API_CONTRACT.md) for the approved planning documents.

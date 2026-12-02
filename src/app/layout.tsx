@@ -4,10 +4,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Cadeau De Rose",
-    template: "%s — Cadeau De Rose",
+    default: "Cadeau De Rose Admin",
+    template: "%s — Cadeau De Rose Admin",
   },
-  description: "Cadeau De Rose official store",
+  description: "Cadeau De Rose back office",
 };
 
 export default function RootLayout({

@@ -1,6 +1,6 @@
 # Admin authentication flow
 
-Staff accounts use Supabase Auth email/password. Customer authentication remains separate and will use LINE/LIFF later.
+Staff accounts use Supabase Auth email/password through the Rust Admin API. This repository contains admin authentication only.
 
 ```text
 /admin/login

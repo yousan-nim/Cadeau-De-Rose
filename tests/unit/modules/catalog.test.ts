@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { bahtToSatang } from "../../../src/lib/money/calculate";
 import {
   buildProductMediaPath,
   productMediaMaximumBytes,
@@ -155,16 +154,5 @@ describe("product media paths", () => {
     expect(buildProductMediaPath(productId, firstMediaId, mimeType)).toBe(
       `products/${productId}/${firstMediaId}.${extension}`,
     );
-  });
-});
-
-describe("bahtToSatang", () => {
-  it.each([
-    ["1290", 129000],
-    ["1290.5", 129050],
-    ["1290.50", 129050],
-    ["0.01", 1],
-  ])("converts %s baht to %i satang exactly", (baht, expected) => {
-    expect(bahtToSatang(baht)).toBe(expected);
   });
 });
