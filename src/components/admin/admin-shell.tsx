@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { apiRoutes } from "@/lib/http/routes";
+import { adminApiRoutes } from "@/lib/http/routes";
 import type { StaffProfile } from "@/modules/staff/types";
 
 const navigation = [
@@ -38,7 +38,7 @@ export function AdminShell({
         <div className="admin-sidebar-footer">
           <p>{staff.displayName}</p>
           <small>{staff.role}</small>
-          <form action={apiRoutes.staffSignout} method="post">
+          <form action={adminApiRoutes.staffSignout} method="post">
             <button className="text-button" type="submit">
               ออกจากระบบ
             </button>

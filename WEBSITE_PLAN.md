@@ -8,14 +8,17 @@
 >
 > Project phase: **Admin authentication and initial product creation implemented**
 
+> Architecture update (2026-12-03): Next.js is frontend-only. All Next.js Route Handlers were removed. The implemented admin boundary is a standalone Rust API at `http://localhost:4001/api/v1/*`; it owns staff auth, product management and product media upload while continuing to use Supabase Auth, Postgres, Storage and RLS. Customer/cart/checkout APIs in later phases must be added to a trusted backend service, not recreated inside Next.js.
+
 > Detailed database design: [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md)
 
 ## 0. Confirmed direction
 
 | Area              | Confirmed decision                                                                                                                                          |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Application       | Next.js App Router + TypeScript                                                                                                                             |
-| Backend platform  | Supabase                                                                                                                                                    |
+| Application       | Next.js App Router + TypeScript (frontend only)                                                                                                             |
+| Admin API         | Rust service on local port 4001 under `/api/v1/*`                                                                                                           |
+| Backend platform  | Rust API + Supabase                                                                                                                                         |
 | Database          | Supabase Postgres                                                                                                                                           |
 | File storage      | Supabase Storage                                                                                                                                            |
 | Customer identity | LINE LIFF/LINE Login verified by the Next.js backend                                                                                                        |

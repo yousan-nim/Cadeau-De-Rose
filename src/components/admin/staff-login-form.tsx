@@ -3,7 +3,7 @@
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { apiRoutes } from "@/lib/http/routes";
+import { adminApiRoutes } from "@/lib/http/routes";
 
 type LoginError = { error?: { message?: string } };
 
@@ -19,8 +19,9 @@ export function StaffLoginForm() {
     const form = new FormData(event.currentTarget);
 
     try {
-      const response = await fetch(apiRoutes.staffLogin, {
+      const response = await fetch(adminApiRoutes.staffLogin, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: form.get("email"),

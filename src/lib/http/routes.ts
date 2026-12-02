@@ -1,5 +1,16 @@
-export const apiRoutes = {
-  adminProducts: "/api/v1/admin/products",
-  staffLogin: "/api/v1/auth/staff/login",
-  staffSignout: "/api/v1/auth/staff/signout",
+const adminApiBaseUrl = (
+  process.env.NEXT_PUBLIC_ADMIN_API_URL?.trim() || "http://localhost:4001"
+).replace(/\/$/, "");
+
+export const adminApiRoutes = {
+  health: `${adminApiBaseUrl}/api/v1/health`,
+  session: `${adminApiBaseUrl}/api/v1/auth/staff/session`,
+  staffLogin: `${adminApiBaseUrl}/api/v1/auth/staff/login`,
+  staffSignout: `${adminApiBaseUrl}/api/v1/auth/staff/signout`,
+  products: `${adminApiBaseUrl}/api/v1/admin/products`,
+  productMedia: `${adminApiBaseUrl}/api/v1/admin/product-media`,
 } as const;
+
+export function productMediaUploadRoute(productId: string, mediaId: string) {
+  return `${adminApiRoutes.productMedia}/${encodeURIComponent(productId)}/${encodeURIComponent(mediaId)}`;
+}

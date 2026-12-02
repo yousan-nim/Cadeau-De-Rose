@@ -12,7 +12,7 @@ import {
   LocalizedProductFields,
   ProductBasicFields,
 } from "@/components/admin/product-fields";
-import { apiRoutes } from "@/lib/http/routes";
+import { adminApiRoutes } from "@/lib/http/routes";
 import {
   ProductMediaUploadError,
   removeUploadedProductMedia,
@@ -91,8 +91,9 @@ export function ProductForm() {
 
       let response: Response;
       try {
-        response = await fetch(apiRoutes.adminProducts, {
+        response = await fetch(adminApiRoutes.products, {
           method: "POST",
+          credentials: "include",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...productFields, media: uploadResult.media }),
         });

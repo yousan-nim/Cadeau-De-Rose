@@ -1,66 +1,51 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { getPublicEnvironment } from "@/lib/env/client";
-import type { Database } from "@/lib/supabase/database.types";
+import { adminApiRoutes } from "@/lib/http/routes";
 
-function redirectWithCookies(destination: URL, source: NextResponse) {
+function setCookiesFromAdminApi(source: Response, target: NextResponse) {
+  const headers = source.headers as Headers & {
+    getSetCookie?: () => string[];
+  };
+  const cookies =
+    headers.getSetCookie?.() ??
+    (headers.get("set-cookie")?.split(/,(?=[^;,]+=)/) ?? []);
+  cookies.forEach((cookie) => target.headers.append("set-cookie", cookie));
+}
+
+function redirectedResponse(destination: URL, source: Response) {
   const response = NextResponse.redirect(destination);
-
-  source.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
+  setCookiesFromAdminApi(source, response);
   return response;
 }
 
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
-  const { supabaseUrl, supabasePublishableKey } = getPublicEnvironment();
-  const supabase = createServerClient<Database>(
-    supabaseUrl,
-    supabasePublishableKey,
-    {
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => {
-            request.cookies.set(name, value);
-          });
-          response = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set(name, value, options);
-          });
-        },
-      },
-    },
-  );
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
   const isLoginPage = request.nextUrl.pathname === "/admin/login";
-  let isActiveStaff = false;
+  let sessionResponse: Response;
 
-  if (user) {
-    const { data: profile } = await supabase
-      .from("staff_profiles")
-      .select("status")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    isActiveStaff = profile?.status === "active";
-  }
-
-  if (isLoginPage) {
-    return isActiveStaff
-      ? redirectWithCookies(new URL("/admin", request.url), response)
-      : response;
-  }
-
-  if (!isActiveStaff) {
+  try {
+    sessionResponse = await fetch(adminApiRoutes.session, {
+      cache: "no-store",
+      headers: { cookie: request.headers.get("cookie") ?? "" },
+    });
+  } catch {
+    if (isLoginPage) return NextResponse.next();
     const loginUrl = new URL("/admin/login", request.url);
     loginUrl.searchParams.set("next", request.nextUrl.pathname);
-    return redirectWithCookies(loginUrl, response);
+    return NextResponse.redirect(loginUrl);
   }
 
+  if (isLoginPage && sessionResponse.ok) {
+    return redirectedResponse(new URL("/admin", request.url), sessionResponse);
+  }
+
+  if (!isLoginPage && !sessionResponse.ok) {
+    const loginUrl = new URL("/admin/login", request.url);
+    loginUrl.searchParams.set("next", request.nextUrl.pathname);
+    return redirectedResponse(loginUrl, sessionResponse);
+  }
+
+  const response = NextResponse.next({ request });
+  setCookiesFromAdminApi(sessionResponse, response);
   return response;
 }
 

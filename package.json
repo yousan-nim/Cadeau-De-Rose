@@ -7,18 +7,20 @@
     "node": ">=20.9.0"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --port 4000",
+    "dev:web": "next dev --port 4000",
+    "dev:admin-api": "cargo run --manifest-path services/admin-api/Cargo.toml",
     "build": "next build",
-    "start": "next start",
+    "start": "next start --port 4000",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:admin-api": "cargo test --manifest-path services/admin-api/Cargo.toml",
+    "check:admin-api": "cargo clippy --manifest-path services/admin-api/Cargo.toml --all-targets -- -D warnings"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.120.0",
     "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

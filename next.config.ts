@@ -1,16 +1,19 @@
 import type { NextConfig } from "next";
 
 const isDevelopment = process.env.NODE_ENV === "development";
+const adminApiOrigin = new URL(
+  process.env.NEXT_PUBLIC_ADMIN_API_URL?.trim() || "http://localhost:4001",
+).origin;
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.supabase.co",
   "font-src 'self' data:",
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${isDevelopment ? " ws://localhost:*" : ""}`,
+  `connect-src 'self' ${adminApiOrigin}${isDevelopment ? " ws://localhost:*" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  `form-action 'self' ${adminApiOrigin}`,
   "frame-ancestors 'none'",
 ].join("; ");
 

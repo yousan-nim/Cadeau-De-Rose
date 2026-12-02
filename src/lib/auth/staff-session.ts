@@ -1,29 +1,16 @@
 import "server-only";
 
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { adminApiServerFetch } from "@/lib/admin-api/server";
+import { adminApiRoutes } from "@/lib/http/routes";
 import type { StaffProfile } from "@/modules/staff/types";
 
 export async function getCurrentStaff(): Promise<StaffProfile | null> {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError || !user) return null;
-
-  const { data: profile, error: profileError } = await supabase
-    .from("staff_profiles")
-    .select("user_id, display_name, role, status")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (profileError || !profile || profile.status !== "active") return null;
-
-  return {
-    userId: profile.user_id,
-    displayName: profile.display_name,
-    role: profile.role,
-    status: profile.status,
-  };
+  try {
+    const response = await adminApiServerFetch(adminApiRoutes.session);
+    if (!response.ok) return null;
+    const body = (await response.json()) as { data?: StaffProfile };
+    return body.data?.status === "active" ? body.data : null;
+  } catch {
+    return null;
+  }
 }
