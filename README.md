@@ -56,4 +56,4 @@ npm run test:admin-api
 npm run check:admin-api
 ```
 
-See [WEBSITE_PLAN.md](./WEBSITE_PLAN.md) and [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) for the approved planning documents.
+See [WEBSITE_PLAN.md](./WEBSITE_PLAN.md), [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) and [Admin API Contract](./docs/ADMIN_API_CONTRACT.md) for the approved planning documents.
