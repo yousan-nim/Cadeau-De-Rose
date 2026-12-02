@@ -1,0 +1,1 @@
+-- Scaffold only. Seed data will be added after schema approval.
