@@ -6,10 +6,12 @@ export function InventoryModal({
   children,
   busy,
   onClose,
+  labelledBy = "inventory-modal-title",
 }: {
   children: ReactNode;
   busy: boolean;
   onClose: () => void;
+  labelledBy?: string;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -30,7 +32,7 @@ export function InventoryModal({
     <dialog
       ref={dialogRef}
       className="inventory-modal"
-      aria-labelledby="inventory-modal-title"
+      aria-labelledby={labelledBy}
       onCancel={(event) => {
         event.preventDefault();
         if (!busy) onClose();

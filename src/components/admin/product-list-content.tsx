@@ -6,24 +6,45 @@ import { ProductListTable } from "@/components/admin/product-list-table";
 import { productListPagePath } from "@/modules/catalog/product-list";
 import type { AdminProductListQuery } from "@/modules/catalog/types";
 import { useProductsQuery } from "@/modules/catalog/queries";
+import { AdminTableSkeleton } from "./admin-skeleton";
+
+function ProductListHeader({ canCreate }: { canCreate: boolean }) {
+  return (
+    <header className="admin-page-header">
+      <div>
+        <p className="eyebrow">Catalog</p>
+        <h1>สินค้า</h1>
+        <p>จัดการข้อมูลสินค้า คำแปล SKU และราคาขาย</p>
+      </div>
+      {canCreate ? (
+        <Link className="button button-primary" href="/admin/products/new">
+          เพิ่มสินค้า
+        </Link>
+      ) : null}
+    </header>
+  );
+}
 
 export function ProductListContent({
   query,
   canCreate,
   created,
+  storageBaseUrl,
 }: {
   query: AdminProductListQuery;
   canCreate: boolean;
   created?: string;
+  storageBaseUrl?: string;
 }) {
   const result = useProductsQuery(query);
   const products = result.data;
   if (!products)
     return (
       <main className="admin-page">
-        <h1>สินค้า</h1>
+        <ProductListHeader canCreate={canCreate} />
+        <ProductListFilters key={JSON.stringify(query)} query={query} />
         {result.isPending ? (
-          <p role="status">กำลังโหลดสินค้า…</p>
+          <AdminTableSkeleton label="กำลังโหลดรายการสินค้า" />
         ) : (
           <div className="alert alert-error" role="alert">
             {result.error?.message}
@@ -60,18 +81,7 @@ export function ProductListContent({
           อัปเดตข้อมูลไม่สำเร็จ กำลังแสดงข้อมูลก่อนหน้า · {result.error.message}
         </p>
       ) : null}
-      <header className="admin-page-header">
-        <div>
-          <p className="eyebrow">Catalog</p>
-          <h1>สินค้า</h1>
-          <p>จัดการข้อมูลสินค้า คำแปล SKU และราคาขาย</p>
-        </div>
-        {canCreate ? (
-          <Link className="button button-primary" href="/admin/products/new">
-            เพิ่มสินค้า
-          </Link>
-        ) : null}
-      </header>
+      <ProductListHeader canCreate={canCreate} />
 
       {created ? (
         <div className="alert alert-success" role="status">
@@ -111,7 +121,10 @@ export function ProductListContent({
               {pagination.totalPages.toLocaleString("th-TH")}
             </span>
           </div>
-          <ProductListTable products={products.data} />
+          <ProductListTable
+            products={products.data}
+            storageBaseUrl={storageBaseUrl}
+          />
           {pagination.totalPages > 1 ? (
             <nav className="product-pagination" aria-label="หน้ารายการสินค้า">
               {products.links.previous ? (

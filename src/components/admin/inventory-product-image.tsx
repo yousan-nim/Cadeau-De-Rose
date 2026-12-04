@@ -10,16 +10,25 @@ export function InventoryProductImage({
   variantId,
   sku,
   storageBaseUrl,
+  primaryImageUrl,
 }: {
   productId: string;
-  variantId: string;
+  variantId?: string;
   sku: string;
   storageBaseUrl?: string;
+  primaryImageUrl?: string | null;
 }) {
   const container = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const result = useProductQuery(productId, visible);
+  const primaryUrl = productMediaUrl({
+    id: productId,
+    url: primaryImageUrl ?? null,
+  });
+  const result = useProductQuery(
+    productId,
+    visible && (!primaryUrl || primaryUrl === failedUrl),
+  );
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -47,7 +56,12 @@ export function InventoryProductImage({
   const media = candidates.find((item) =>
     productMediaUrl(item, storageBaseUrl),
   );
-  const url = media ? productMediaUrl(media, storageBaseUrl) : null;
+  const url =
+    primaryUrl && primaryUrl !== failedUrl
+      ? primaryUrl
+      : media
+        ? productMediaUrl(media, storageBaseUrl)
+        : null;
   return (
     <span ref={container} className="inventory-product-image">
       {url && url !== failedUrl ? (

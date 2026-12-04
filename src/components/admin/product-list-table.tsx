@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ProductStock } from "./product-stock";
+import { InventoryProductImage } from "./inventory-product-image";
 
 import type { AdminProductListItem } from "@/modules/catalog/types";
 
@@ -31,7 +32,8 @@ function formatMoney(amount: number, currency: string) {
 
 export function ProductListTable({
   products,
-}: Readonly<{ products: AdminProductListItem[] }>) {
+  storageBaseUrl,
+}: Readonly<{ products: AdminProductListItem[]; storageBaseUrl?: string }>) {
   return (
     <div className="table-frame">
       <table className="product-list-table">
@@ -56,8 +58,18 @@ export function ProductListTable({
             return (
               <tr key={product.id}>
                 <td>
-                  <strong>{product.internalName}</strong>
-                  <small>{product.productCode}</small>
+                  <div className="inventory-product-cell">
+                    <InventoryProductImage
+                      productId={product.id}
+                      sku={product.internalName}
+                      primaryImageUrl={product.primaryImageUrl}
+                      storageBaseUrl={storageBaseUrl}
+                    />
+                    <div>
+                      <strong>{product.internalName}</strong>
+                      <small>{product.productCode}</small>
+                    </div>
+                  </div>
                 </td>
                 <td>{sku ?? <span className="table-muted">ยังไม่มี SKU</span>}</td>
                 <td>

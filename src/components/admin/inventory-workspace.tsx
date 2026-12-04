@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { InventoryModal } from "./inventory-modal";
+import { AdminTableSkeleton } from "./admin-skeleton";
 import { InventoryProductImage } from "./inventory-product-image";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
@@ -9,6 +10,7 @@ import { useAdminQuery } from "@/lib/admin-api/use-admin-query";
 import { adminStaleTime } from "@/lib/admin-api/query-cache";
 import { useInvalidateAdminData } from "./admin-query-provider";
 import { z } from "zod";
+import { formatInventoryTimestamp } from "@/modules/inventory/format";
 import { adminApiRoutes } from "@/lib/http/routes";
 import {
   adjustmentSchema,
@@ -30,12 +32,6 @@ const movementLabels: Record<string, string> = {
 };
 const quantity = (value: number | null) =>
   value === null ? "ไม่ติดตามสต็อก" : value.toLocaleString("th-TH");
-const date = (value: string) =>
-  new Intl.DateTimeFormat("th-TH", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Bangkok",
-  }).format(new Date(value));
 const problemSchema = z.object({
   detail: z.string().optional(),
   errors: z.array(z.object({ message: z.string() })).optional(),
@@ -329,7 +325,7 @@ export function MovementHistory({
         <button className="button button-secondary">กรองประวัติ</button>
       </form>
       {state.loading ? (
-        <p role="status">กำลังโหลดประวัติ…</p>
+        <AdminTableSkeleton rows={3} label="กำลังโหลดประวัติความเคลื่อนไหว" />
       ) : state.error ? (
         <p className="form-error" role="alert">
           {state.error}
@@ -352,7 +348,14 @@ export function MovementHistory({
                 <tbody>
                   {state.data.data.map((movement) => (
                     <tr key={movement.id}>
-                      <td>{date(movement.createdAt)}</td>
+                      <td>
+                        <time
+                          className="inventory-movement-time"
+                          dateTime={movement.createdAt}
+                        >
+                          {formatInventoryTimestamp(movement.createdAt)}
+                        </time>
+                      </td>
                       <td>{movementLabels[movement.type]}</td>
                       <td>
                         {movement.quantityDelta > 0 ? "+" : ""}
@@ -492,7 +495,7 @@ export function InventoryWorkspace({
         </button>
       </div>
       {state.loading ? (
-        <p role="status">กำลังโหลดสต็อก…</p>
+        <AdminTableSkeleton label="กำลังโหลดสต็อก" />
       ) : state.error ? (
         <div className="alert alert-error" role="alert">
           {state.error}

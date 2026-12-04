@@ -3,6 +3,7 @@
 import { useCategoriesQuery, useProductQuery } from "@/modules/catalog/queries";
 import { flattenCategoryTree } from "@/modules/catalog/categories";
 import { ProductDetailView } from "./product-detail-view";
+import { AdminDetailSkeleton } from "./admin-skeleton";
 
 export function ProductDetailContent({ productId }: { productId: string }) {
   const result = useProductQuery(productId);
@@ -16,25 +17,22 @@ export function ProductDetailContent({ productId }: { productId: string }) {
     const name = category.thai?.name || category.english?.name;
     if (name) names[category.id] = name;
   }
+  if (!result.data && result.isPending) return <AdminDetailSkeleton />;
   if (!result.data)
     return (
       <section className="empty-state align-left">
         <h1>รายละเอียดสินค้า</h1>
-        {result.isPending ? (
-          <p role="status">กำลังโหลดข้อมูล…</p>
-        ) : (
-          <>
-            <p role="alert">{result.error?.message}</p>
-            <button
-              className="button button-secondary"
-              onClick={() => {
-                void result.refetch();
-              }}
-            >
-              ลองใหม่
-            </button>
-          </>
-        )}
+        <>
+          <p role="alert">{result.error?.message}</p>
+          <button
+            className="button button-secondary"
+            onClick={() => {
+              void result.refetch();
+            }}
+          >
+            ลองใหม่
+          </button>
+        </>
       </section>
     );
   return (

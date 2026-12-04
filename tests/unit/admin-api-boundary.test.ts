@@ -16,6 +16,7 @@ describe("admin API boundary", () => {
       categories: "http://localhost:4001/api/v1/admin/categories",
       productMedia: "http://localhost:4001/api/v1/admin/product-media",
       inventory: "http://localhost:4001/api/v1/admin/inventory",
+      orders: "http://localhost:4001/api/v1/admin/orders",
     });
   });
 

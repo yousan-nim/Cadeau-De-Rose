@@ -2,6 +2,8 @@
 
 TanStack Query caches data in browser memory. The provider lives at the root layout so it survives client navigation. Server authentication still runs on admin pages; authenticated HTTP reads remain `no-store`. No localStorage persistence or shared server/CDN cache.
 
+Protected pages live under `src/app/admin/(workspace)` with one shared `AdminShell` in its layout. URLs remain `/admin/...`; login stays outside this group. Sidebar and query scope remain mounted during client navigation. The group's loading/error boundaries replace only the workspace content. Tables, product detail and movement history have independent accessible skeletons; cached data remains visible while refetching. Product movement-history code is loaded on demand when opening its modal. Session checks use React `cache` only to deduplicate calls within one server render.
+
 Keys start with `["admin", "<staff user ID>:<role>", resource]` and include product ID, list filters or the history URL. Other account scopes are removed when the admin shell mounts. Login and API read failures with 401 clear the cache; 401 also navigates to login.
 
 | Resource                                     | Fresh for  |

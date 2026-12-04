@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AdminQueryScope } from "./admin-query-provider";
+import { StaffSignoutButton } from "./staff-signout-button";
 
-import { adminApiRoutes } from "@/lib/http/routes";
 import type { StaffProfile } from "@/modules/staff/types";
 
 const navigation = [
@@ -41,11 +41,7 @@ export function AdminShell({
           <div className="admin-sidebar-footer">
             <p>{staff.displayName}</p>
             <small>{staff.role}</small>
-            <form action={adminApiRoutes.staffSignout} method="post">
-              <button className="text-button" type="submit">
-                ออกจากระบบ
-              </button>
-            </form>
+            <StaffSignoutButton />
           </div>
         </aside>
 

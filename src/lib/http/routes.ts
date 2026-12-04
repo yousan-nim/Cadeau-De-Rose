@@ -11,6 +11,7 @@ export const adminApiRoutes = {
   categories: `${adminApiBaseUrl}/api/v1/admin/categories`,
   productMedia: `${adminApiBaseUrl}/api/v1/admin/product-media`,
   inventory: `${adminApiBaseUrl}/api/v1/admin/inventory`,
+  orders: `${adminApiBaseUrl}/api/v1/admin/orders`,
 } as const;
 
 export function adminCategoryRoute(categoryId: string) {

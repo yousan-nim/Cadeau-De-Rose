@@ -1,8 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { InventoryModal } from "./inventory-modal";
-import { MovementHistory } from "./inventory-workspace";
+import { AdminTableSkeleton } from "./admin-skeleton";
+
+const MovementHistory = dynamic(
+  () =>
+    import("./inventory-workspace").then((module) => module.MovementHistory),
+  {
+    loading: () => <AdminTableSkeleton rows={3} label="กำลังเปิดประวัติสต็อก" />,
+  },
+);
 
 export function VariantHistoryButton({
   variantId,
