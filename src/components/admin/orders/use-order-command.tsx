@@ -57,6 +57,7 @@ export function useOrderCommand<T>({
       setUncertain(false);
       await invalidate([
         "orders",
+        "dashboard",
         "order",
         ...(stock ? ["inventory", "movements", "products", "product"] : []),
       ]);

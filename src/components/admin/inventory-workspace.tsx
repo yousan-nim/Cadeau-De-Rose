@@ -402,7 +402,13 @@ export function InventoryWorkspace({
   );
   function saved() {
     setSuccess("ปรับสต็อกเรียบร้อยแล้ว");
-    void invalidate(["inventory", "movements", "products", "product"]);
+    void invalidate([
+      "inventory",
+      "movements",
+      "products",
+      "product",
+      "dashboard",
+    ]);
     router.refresh();
   }
   return (

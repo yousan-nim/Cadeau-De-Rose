@@ -188,7 +188,7 @@ export function ProductForm({
         throw new ProductConnectionError();
       }
 
-      await invalidate(["products", "product", "inventory"]);
+      await invalidate(["products", "product", "inventory", "dashboard"]);
       router.push(
         `/admin/products?created=${encodeURIComponent(created.data.data.productId)}`,
       );

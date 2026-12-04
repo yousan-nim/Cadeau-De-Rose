@@ -443,6 +443,201 @@ h2 {
   color: var(--muted);
 }
 
+.dashboard-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.dashboard-filters > .form-field {
+  flex: 1 1 12rem;
+}
+.dashboard-demo-toggle {
+  margin: 0;
+  flex: 1 1 12rem;
+}
+.dashboard-filter-error {
+  flex-basis: 100%;
+}
+.dashboard-period {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.dashboard-period p {
+  margin: 0;
+}
+.dashboard-section-title,
+.dashboard-section-heading h2 {
+  font-size: 1.5rem;
+}
+.dashboard-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+.dashboard-metric {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 1.5rem;
+  min-width: 0;
+}
+.dashboard-metric p {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+}
+.dashboard-metric strong {
+  display: block;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.65rem, 2.3vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.dashboard-metric small {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+}
+.dashboard-financials {
+  margin-top: 1rem;
+}
+.dashboard-charts {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.dashboard-charts-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dashboard-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.dashboard-chart-axis {
+  font-family: var(--sans);
+  font-size: 10px;
+  fill: var(--muted);
+}
+.dashboard-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 0.75rem;
+}
+.dashboard-chart-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.dashboard-legend-swatch {
+  display: inline-block;
+  width: 1rem;
+  border-top: 2px solid var(--ink);
+}
+.dashboard-series-placedOrders,
+.dashboard-series-paidAmount {
+  border-color: var(--success);
+}
+.dashboard-series-cancelledOrders,
+.dashboard-series-refundedAmount {
+  border-color: var(--accent);
+}
+.dashboard-series-placedOrders,
+.dashboard-series-refundedAmount {
+  border-top-style: dashed;
+}
+.dashboard-series-cancelledOrders,
+.dashboard-series-netReceivedAmount {
+  border-top-style: dotted;
+}
+.dashboard-daily-table {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+}
+.dashboard-daily-table summary {
+  cursor: pointer;
+  padding: 0.75rem 0;
+}
+.dashboard-section {
+  margin-top: 2rem;
+}
+.dashboard-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.dashboard-section-heading h2 {
+  margin-bottom: 0.4rem;
+}
+.dashboard-section-heading p {
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin: 0;
+}
+.dashboard-work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+}
+.dashboard-work-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 1.25rem;
+}
+.dashboard-work-card:hover {
+  border-color: var(--ink);
+}
+.dashboard-work-card span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.dashboard-work-card strong {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.75rem;
+}
+.dashboard-stock-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 1rem 0;
+}
+.dashboard-empty {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 1.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+@media (max-width: 900px) {
+  .dashboard-charts-two {
+    grid-template-columns: 1fr;
+  }
+}
+
 .order-statuses,
 .order-action-buttons {
   display: flex;
