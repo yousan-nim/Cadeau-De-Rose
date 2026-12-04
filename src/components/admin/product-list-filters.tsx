@@ -1,15 +1,27 @@
+"use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import type { AdminProductListQuery } from "@/modules/catalog/types";
 
 export function ProductListFilters({
   query,
 }: Readonly<{ query: AdminProductListQuery }>) {
+  const router = useRouter();
   return (
     <form
       className="product-list-filters"
       action="/admin/products"
       method="get"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const params = new URLSearchParams();
+        for (const [key, value] of new FormData(event.currentTarget)) {
+          if (typeof value === "string" && value.trim())
+            params.set(key, value.trim());
+        }
+        router.push(`/admin/products?${params}`);
+      }}
     >
       <input type="hidden" name="page" value="1" />
       <div className="form-field product-search-field">

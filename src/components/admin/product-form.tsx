@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useInvalidateAdminData } from "./admin-query-provider";
 import { z } from "zod";
 
 import {
@@ -64,6 +65,7 @@ export function ProductForm({
   categoryOptions,
 }: Readonly<{ categoryOptions: ProductCategoryOption[] }>) {
   const router = useRouter();
+  const invalidate = useInvalidateAdminData();
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [media, setMedia] = useState<ProductMediaDraft[]>([]);
@@ -186,6 +188,7 @@ export function ProductForm({
         throw new ProductConnectionError();
       }
 
+      await invalidate(["products", "product", "inventory"]);
       router.push(
         `/admin/products?created=${encodeURIComponent(created.data.data.productId)}`,
       );

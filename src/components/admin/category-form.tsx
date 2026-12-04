@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useInvalidateAdminData } from "./admin-query-provider";
 
 import {
   CategoryBasicFields,
@@ -53,6 +54,7 @@ export function CategoryForm({
   category?: Category;
 }>) {
   const router = useRouter();
+  const invalidate = useInvalidateAdminData();
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [level, setLevel] = useState<CategoryLevel>(category?.level ?? "A");
@@ -115,6 +117,7 @@ export function CategoryForm({
       }
 
       const savedCategory = parseCategoryResponse(body);
+      await invalidate(["categories"]);
       router.replace(
         categoryListPath(category ? "updated" : "created", savedCategory.id),
       );

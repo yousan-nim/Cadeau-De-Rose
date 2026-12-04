@@ -4,7 +4,10 @@ import Link from "next/link";
 import { InventoryModal } from "./inventory-modal";
 import { InventoryProductImage } from "./inventory-product-image";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { useAdminQuery } from "@/lib/admin-api/use-admin-query";
+import { adminStaleTime } from "@/lib/admin-api/query-cache";
+import { useInvalidateAdminData } from "./admin-query-provider";
 import { z } from "zod";
 import { adminApiRoutes } from "@/lib/http/routes";
 import {
@@ -51,44 +54,24 @@ async function errorMessage(response: Response) {
       : `ทำรายการไม่สำเร็จ (${response.status})`;
 }
 
-function useApiList<T>(url: string, schema: z.ZodType<T>, revision: number) {
-  const [state, setState] = useState<{
-    data?: T;
-    error?: string;
-    loading: boolean;
-    url?: string;
-    revision?: number;
-  }>({ loading: true });
-  useEffect(() => {
-    const controller = new AbortController();
-    async function load() {
-      try {
-        const response = await fetch(url, {
-          credentials: "include",
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error(await errorMessage(response));
-        const parsed = schema.safeParse(await response.json());
-        if (!parsed.success) throw new Error("ข้อมูลที่ได้รับไม่ถูกต้อง กรุณาลองอีกครั้ง");
-        if (!controller.signal.aborted)
-          setState({ data: parsed.data, loading: false, url, revision });
-      } catch (error) {
-        if (!controller.signal.aborted)
-          setState({
-            error: error instanceof Error ? error.message : "เชื่อมต่อระบบไม่สำเร็จ",
-            loading: false,
-            url,
-            revision,
-          });
-      }
-    }
-    void load();
-    return () => controller.abort();
-  }, [url, schema, revision]);
-  return state.url === url && state.revision === revision
-    ? state
-    : { loading: true, data: undefined, error: undefined };
+function useApiList<T>(
+  url: string,
+  schema: z.ZodType<T>,
+  resource: "inventory" | "movements",
+) {
+  const result = useAdminQuery(
+    resource,
+    url,
+    url,
+    (body) => schema.parse(body),
+    adminStaleTime[resource],
+  );
+  return {
+    data: result.data,
+    error: result.error?.message,
+    loading: result.isPending,
+    refetch: result.refetch,
+  };
 }
 
 function queryFromForm(event: FormEvent<HTMLFormElement>) {
@@ -276,10 +259,8 @@ function AdjustmentForm({
 
 export function MovementHistory({
   item,
-  revision,
 }: {
   item: { variantId: string; locationId?: string; sku: string };
-  revision: number;
 }) {
   const [query, setQuery] = useState(
     `page=1&pageSize=20${item.locationId ? `&locationId=${encodeURIComponent(item.locationId)}` : ""}`,
@@ -287,7 +268,7 @@ export function MovementHistory({
   const state = useApiList(
     `${adminApiRoutes.inventory}/${encodeURIComponent(item.variantId)}/movements?${query}`,
     movementListSchema,
-    revision,
+    "movements",
   );
   return (
     <section>
@@ -406,19 +387,19 @@ export function InventoryWorkspace({
   storageBaseUrl?: string;
 }) {
   const router = useRouter();
+  const invalidate = useInvalidateAdminData();
   const [query, setQuery] = useState("page=1&pageSize=20");
-  const [revision, setRevision] = useState(0);
   const [selected, setSelected] = useState<InventoryItem | null>(null);
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState("");
   const state = useApiList(
     `${adminApiRoutes.inventory}?${query}`,
     inventoryListSchema,
-    revision,
+    "inventory",
   );
   function saved() {
     setSuccess("ปรับสต็อกเรียบร้อยแล้ว");
-    setRevision((v) => v + 1);
+    void invalidate(["inventory", "movements", "products", "product"]);
     router.refresh();
   }
   return (
@@ -503,7 +484,9 @@ export function InventoryWorkspace({
         <span>แต่ละรายการคือ 1 SKU ใน 1 คลัง · จำนวนเป็นชิ้น</span>
         <button
           className="text-button"
-          onClick={() => setRevision((v) => v + 1)}
+          onClick={() => {
+            void state.refetch();
+          }}
         >
           โหลดข้อมูลใหม่
         </button>
@@ -544,7 +527,6 @@ export function InventoryWorkspace({
                             variantId={item.variantId}
                             sku={item.sku}
                             storageBaseUrl={storageBaseUrl}
-                            revision={revision}
                           />
                           <Link
                             className="text-link"
@@ -632,11 +614,7 @@ export function InventoryWorkspace({
               onBusy={setBusy}
             />
           ) : null}
-          <MovementHistory
-            key={selected.id}
-            item={selected}
-            revision={revision}
-          />
+          <MovementHistory key={selected.id} item={selected} />
         </InventoryModal>
       ) : null}
     </>

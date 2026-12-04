@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminQueryProvider } from "@/components/admin/admin-query-provider";
 
 import "./globals.css";
 
@@ -15,7 +16,9 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="th">
-      <body>{children}</body>
+      <body>
+        <AdminQueryProvider>{children}</AdminQueryProvider>
+      </body>
     </html>
   );
 }

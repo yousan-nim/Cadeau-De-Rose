@@ -32,7 +32,7 @@ export function VariantHistoryButton({
               ปิด
             </button>
           </header>
-          <MovementHistory item={{ variantId, sku }} revision={0} />
+          <MovementHistory item={{ variantId, sku }} />
         </InventoryModal>
       ) : null}
     </>
