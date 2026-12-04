@@ -10,3 +10,14 @@ const productManagerRoles = new Set<StaffRole>(["owner", "admin"]);
 export function canManageProducts(staff: StaffAccess): boolean {
   return staff.status === "active" && productManagerRoles.has(staff.role);
 }
+
+export function canAdjustInventory(staff: StaffAccess): boolean {
+  return (
+    staff.status === "active" &&
+    ["owner", "admin", "operations"].includes(staff.role)
+  );
+}
+
+export function canManageCategories(staff: StaffAccess): boolean {
+  return staff.status === "active" && staff.role !== "viewer";
+}

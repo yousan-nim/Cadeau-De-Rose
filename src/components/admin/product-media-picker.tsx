@@ -22,6 +22,7 @@ type ProductMediaPickerProps = Readonly<{
   value: ProductMediaDraft[];
   onChange: (nextValue: ProductMediaDraft[]) => void;
   disabled?: boolean;
+  number?: string;
 }>;
 
 const maximumMegabytes = productMediaMaximumBytes / 1024 / 1024;
@@ -30,6 +31,7 @@ export function ProductMediaPicker({
   value,
   onChange,
   disabled = false,
+  number = "04",
 }: ProductMediaPickerProps) {
   const [error, setError] = useState("");
   const latestValue = useRef(value);
@@ -119,7 +121,7 @@ export function ProductMediaPicker({
   return (
     <section className="form-section" aria-labelledby="product-media-heading">
       <div className="form-section-heading">
-        <p className="section-number">04</p>
+        <p className="section-number">{number}</p>
         <div>
           <h2 id="product-media-heading">รูปสินค้า</h2>
           <p>รูปแรกจะเป็นภาพปก สามารถเรียงลำดับใหม่ได้</p>

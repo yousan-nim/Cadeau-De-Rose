@@ -1,8 +1,18 @@
-export function ProductBasicFields() {
+export type ProductCategoryOption = {
+  id: string;
+  label: string;
+};
+
+export function ProductBasicFields({
+  categoryOptions,
+  number = "01",
+}: Readonly<{ categoryOptions: ProductCategoryOption[]; number?: string }>) {
+  const hasCategoryOptions = categoryOptions.length > 0;
+
   return (
     <section className="form-section" aria-labelledby="product-basic-heading">
       <div className="form-section-heading">
-        <p className="section-number">01</p>
+        <p className="section-number">{number}</p>
         <div>
           <h2 id="product-basic-heading">ข้อมูลสำหรับจัดการสินค้า</h2>
           <p>รหัสภายใน, SKU และราคาขายเริ่มต้น</p>
@@ -19,6 +29,32 @@ export function ProductBasicFields() {
             required
           />
           <small>ใช้ค้นหาในหลังบ้าน ลูกค้าจะไม่เห็นชื่อนี้</small>
+        </div>
+        <div className="form-field form-field-wide">
+          <label htmlFor="categoryId">หมวดหมู่สินค้า *</label>
+          <select
+            id="categoryId"
+            name="categoryId"
+            defaultValue=""
+            disabled={!hasCategoryOptions}
+            required
+          >
+            <option value="" disabled>
+              {hasCategoryOptions
+                ? "เลือกหมวดหมู่ปลายทาง"
+                : "ยังไม่มีหมวดหมู่ปลายทางที่เปิดใช้งาน"}
+            </option>
+            {categoryOptions.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.label}
+              </option>
+            ))}
+          </select>
+          <small>
+            {hasCategoryOptions
+              ? "เลือกได้เฉพาะหมวดหมู่ปลายทางที่เผยแพร่แล้ว"
+              : "กรุณาสร้างหรือเผยแพร่หมวดหมู่ปลายทางก่อนเพิ่มสินค้า"}
+          </small>
         </div>
         <div className="form-field">
           <label htmlFor="productCode">รหัสสินค้า *</label>
@@ -69,6 +105,10 @@ export function ProductBasicFields() {
             <option value="draft">ฉบับร่าง — ยังไม่แสดงหน้าร้าน</option>
             <option value="active">เผยแพร่ — แสดงหน้าร้านทันที</option>
           </select>
+          <small>
+            การเผยแพร่ต้องมีรูปอย่างน้อย 1 รูป และรายละเอียดสินค้าครบทั้งไทยและอังกฤษ โดย SKU
+            เริ่มต้นจะใช้เป็นตัวเลือกขายตัวแรก
+          </small>
         </div>
       </div>
     </section>
@@ -105,7 +145,7 @@ export function LocalizedProductFields({
           <input
             id={`${locale}Slug`}
             name={`${locale}Slug`}
-            placeholder={locale === "thai" ? "rose-dress-th" : "rose-dress"}
+            placeholder={locale === "thai" ? "เสื้อยืดคลาสสิก" : "classic-t-shirt"}
             maxLength={160}
             required
           />

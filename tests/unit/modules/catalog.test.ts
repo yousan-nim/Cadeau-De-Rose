@@ -7,11 +7,13 @@ import {
 import { createProductSchema } from "../../../src/modules/catalog/schemas";
 
 const productId = "11111111-1111-4111-8111-111111111111";
+const categoryId = "44444444-4444-4444-8444-444444444444";
 const firstMediaId = "22222222-2222-4222-8222-222222222222";
 const secondMediaId = "33333333-3333-4333-8333-333333333333";
 
 const validProduct = {
   productId,
+  categoryId,
   productCode: "CDR-DRESS-001",
   internalName: "Rose silk dress",
   productType: "dress",
@@ -55,6 +57,41 @@ const validProduct = {
 };
 
 describe("createProductSchema", () => {
+  it("accepts Thai slugs containing vowels and tone marks", () => {
+    expect(
+      createProductSchema.safeParse({
+        ...validProduct,
+        thai: { ...validProduct.thai, slug: "เสื้อยืดคลาสสิก" },
+      }).success,
+    ).toBe(true);
+  });
+
+  it("allows a draft without images but requires images for publication", () => {
+    expect(
+      createProductSchema.safeParse({ ...validProduct, media: [] }).success,
+    ).toBe(true);
+    expect(
+      createProductSchema.safeParse({
+        ...validProduct,
+        status: "active",
+        media: [],
+      }).success,
+    ).toBe(false);
+  });
+
+  it.each(["thai", "english"] as const)(
+    "requires %s description for publication",
+    (locale) => {
+      expect(
+        createProductSchema.safeParse({
+          ...validProduct,
+          status: "active",
+          [locale]: { ...validProduct[locale], description: " " },
+        }).success,
+      ).toBe(false);
+    },
+  );
+
   it("accepts a complete bilingual draft product", () => {
     const result = createProductSchema.safeParse(validProduct);
 
@@ -68,6 +105,19 @@ describe("createProductSchema", () => {
     });
 
     expect(result.success).toBe(false);
+  });
+
+  it("requires a category UUID", () => {
+    const withoutCategory = { ...validProduct } as Record<string, unknown>;
+    delete withoutCategory.categoryId;
+
+    expect(createProductSchema.safeParse(withoutCategory).success).toBe(false);
+    expect(
+      createProductSchema.safeParse({
+        ...validProduct,
+        categoryId: "not-a-uuid",
+      }).success,
+    ).toBe(false);
   });
 
   it("accepts multiple product images", () => {

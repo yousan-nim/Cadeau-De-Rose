@@ -1,9 +1,20 @@
 import "server-only";
+import { parseProductDetailResponse } from "./product-detail";
 
 import { adminApiServerFetch } from "@/lib/admin-api/server";
-import { adminApiRoutes } from "@/lib/http/routes";
+import { adminApiRoutes, adminCategoryRoute } from "@/lib/http/routes";
 
-import type { AdminProductListItem } from "./types";
+import { parseCategoryResponse, parseCategoryTreeResponse } from "./categories";
+import {
+  buildAdminProductListUrl,
+  parseAdminProductListResponse,
+} from "./product-list";
+import type {
+  AdminProductListQuery,
+  AdminProductListResponse,
+  Category,
+  CategoryTreeNode,
+} from "./types";
 
 export class CatalogRepositoryError extends Error {
   constructor(
@@ -15,14 +26,73 @@ export class CatalogRepositoryError extends Error {
   }
 }
 
-export async function selectAdminProducts(): Promise<AdminProductListItem[]> {
-  const response = await adminApiServerFetch(adminApiRoutes.products);
-  if (!response.ok) {
-    throw new CatalogRepositoryError(String(response.status), "Admin API error");
+export async function selectAdminProduct(productId: string) {
+  const response = await adminApiServerFetch(
+    `${adminApiRoutes.products}/${encodeURIComponent(productId)}`,
+    { method: "GET" },
+  );
+  if (!response.ok)
+    throw new CatalogRepositoryError(
+      String(response.status),
+      "Unable to load product",
+    );
+  try {
+    return parseProductDetailResponse(await response.json());
+  } catch {
+    throw new CatalogRepositoryError(undefined, "Invalid product response");
   }
-  const body = (await response.json()) as { data?: AdminProductListItem[] };
-  if (!Array.isArray(body.data)) {
+}
+
+export async function selectAdminProducts(
+  query: AdminProductListQuery,
+): Promise<AdminProductListResponse> {
+  const response = await adminApiServerFetch(
+    buildAdminProductListUrl(adminApiRoutes.products, query),
+    { method: "GET" },
+  );
+  if (!response.ok) {
+    throw new CatalogRepositoryError(
+      String(response.status),
+      "Admin API error",
+    );
+  }
+  try {
+    return parseAdminProductListResponse(await response.json());
+  } catch {
     throw new CatalogRepositoryError(undefined, "Invalid Admin API response");
   }
-  return body.data;
+}
+
+export async function selectAdminCategoryTree(): Promise<CategoryTreeNode[]> {
+  const response = await adminApiServerFetch(adminApiRoutes.categories);
+  if (!response.ok) {
+    throw new CatalogRepositoryError(
+      String(response.status),
+      "Admin API error",
+    );
+  }
+
+  try {
+    return parseCategoryTreeResponse(await response.json());
+  } catch {
+    throw new CatalogRepositoryError(undefined, "Invalid Admin API response");
+  }
+}
+
+export async function selectAdminCategory(
+  categoryId: string,
+): Promise<Category> {
+  const response = await adminApiServerFetch(adminCategoryRoute(categoryId));
+  if (!response.ok) {
+    throw new CatalogRepositoryError(
+      String(response.status),
+      "Admin API error",
+    );
+  }
+
+  try {
+    return parseCategoryResponse(await response.json());
+  } catch {
+    throw new CatalogRepositoryError(undefined, "Invalid Admin API response");
+  }
 }

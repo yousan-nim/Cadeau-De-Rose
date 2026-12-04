@@ -2,10 +2,17 @@
 
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { z } from "zod";
 
 import { adminApiRoutes } from "@/lib/http/routes";
+import {
+  staffLoginResponseSchema,
+  staffLoginSchema,
+} from "@/modules/staff/schemas";
 
-type LoginError = { error?: { message?: string } };
+const loginErrorSchema = z.object({
+  error: z.object({ message: z.string().min(1) }),
+});
 
 export function StaffLoginForm() {
   const router = useRouter();
@@ -19,19 +26,35 @@ export function StaffLoginForm() {
     const form = new FormData(event.currentTarget);
 
     try {
+      const credentials = staffLoginSchema.safeParse({
+        email: form.get("email"),
+        password: form.get("password"),
+      });
+      if (!credentials.success) {
+        setError("กรุณาตรวจสอบอีเมลและรหัสผ่าน");
+        return;
+      }
+
       const response = await fetch(adminApiRoutes.staffLogin, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: form.get("email"),
-          password: form.get("password"),
-        }),
+        body: JSON.stringify(credentials.data),
       });
+      const body: unknown = await response.json();
 
       if (!response.ok) {
-        const body = (await response.json()) as LoginError;
-        setError(body.error?.message ?? "ไม่สามารถเข้าสู่ระบบได้");
+        const errorBody = loginErrorSchema.safeParse(body);
+        setError(
+          errorBody.success
+            ? errorBody.data.error.message
+            : "ไม่สามารถเข้าสู่ระบบได้",
+        );
+        return;
+      }
+
+      if (!staffLoginResponseSchema.safeParse(body).success) {
+        setError("ระบบส่งข้อมูลผู้ดูแลกลับมาไม่ถูกต้อง กรุณาลองอีกครั้ง");
         return;
       }
 
@@ -45,7 +68,7 @@ export function StaffLoginForm() {
   }
 
   return (
-    <form className="admin-login-form" onSubmit={handleSubmit} noValidate>
+    <form className="admin-login-form" onSubmit={handleSubmit}>
       <div className="form-field">
         <label htmlFor="email">อีเมล / Email</label>
         <input
@@ -54,6 +77,7 @@ export function StaffLoginForm() {
           type="email"
           autoComplete="email"
           inputMode="email"
+          maxLength={254}
           required
           autoFocus
         />
@@ -75,7 +99,11 @@ export function StaffLoginForm() {
           {error}
         </p>
       ) : null}
-      <button className="button button-primary" disabled={isSubmitting}>
+      <button
+        type="submit"
+        className="button button-primary"
+        disabled={isSubmitting}
+      >
         {isSubmitting ? "กำลังเข้าสู่ระบบ…" : "เข้าสู่ระบบ"}
       </button>
     </form>

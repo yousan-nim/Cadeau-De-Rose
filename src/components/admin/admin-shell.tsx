@@ -6,6 +6,7 @@ import type { StaffProfile } from "@/modules/staff/types";
 const navigation = [
   { href: "/admin", label: "ภาพรวม", labelEn: "Overview" },
   { href: "/admin/products", label: "สินค้า", labelEn: "Products" },
+  { href: "/admin/categories", label: "หมวดหมู่", labelEn: "Categories" },
   { href: "/admin/inventory", label: "คลังสินค้า", labelEn: "Inventory" },
   { href: "/admin/orders", label: "คำสั่งซื้อ", labelEn: "Orders" },
 ];

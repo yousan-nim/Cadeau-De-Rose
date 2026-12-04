@@ -8,8 +8,14 @@ export const adminApiRoutes = {
   staffLogin: `${adminApiBaseUrl}/api/v1/auth/staff/login`,
   staffSignout: `${adminApiBaseUrl}/api/v1/auth/staff/signout`,
   products: `${adminApiBaseUrl}/api/v1/admin/products`,
+  categories: `${adminApiBaseUrl}/api/v1/admin/categories`,
   productMedia: `${adminApiBaseUrl}/api/v1/admin/product-media`,
+  inventory: `${adminApiBaseUrl}/api/v1/admin/inventory`,
 } as const;
+
+export function adminCategoryRoute(categoryId: string) {
+  return `${adminApiRoutes.categories}/${encodeURIComponent(categoryId)}`;
+}
 
 export function productMediaUploadRoute(productId: string, mediaId: string) {
   return `${adminApiRoutes.productMedia}/${encodeURIComponent(productId)}/${encodeURIComponent(mediaId)}`;

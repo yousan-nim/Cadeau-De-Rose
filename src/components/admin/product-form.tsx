@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { z } from "zod";
 
 import {
   ProductMediaPicker,
@@ -11,18 +12,35 @@ import {
 import {
   LocalizedProductFields,
   ProductBasicFields,
+  type ProductCategoryOption,
 } from "@/components/admin/product-fields";
 import { adminApiRoutes } from "@/lib/http/routes";
+import {
+  createProductFieldsSchema,
+  createProductSchema,
+} from "@/modules/catalog/schemas";
 import {
   ProductMediaUploadError,
   removeUploadedProductMedia,
   uploadProductMedia,
 } from "@/modules/catalog/media-upload";
 
-type ProductApiResponse = {
-  data?: { productId?: string };
-  error?: { message?: string };
-};
+const productCreatedResponseSchema = z.object({
+  data: z.object({ productId: z.uuid() }),
+});
+
+const productErrorResponseSchema = z.object({
+  detail: z.string().optional(),
+  error: z.object({ message: z.string().optional() }).optional(),
+  errors: z
+    .array(
+      z.object({
+        pointer: z.string().optional(),
+        message: z.string(),
+      }),
+    )
+    .optional(),
+});
 
 function formValue(form: FormData, field: string) {
   return String(form.get(field) ?? "");
@@ -42,7 +60,9 @@ class ProductConnectionError extends Error {
   }
 }
 
-export function ProductForm() {
+export function ProductForm({
+  categoryOptions,
+}: Readonly<{ categoryOptions: ProductCategoryOption[] }>) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -51,6 +71,7 @@ export function ProductForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
     setError("");
     setUploadProgress("");
     setIsSubmitting(true);
@@ -60,6 +81,7 @@ export function ProductForm() {
 
     const productFields = {
       productId,
+      categoryId: formValue(form, "categoryId"),
       productCode: formValue(form, "productCode"),
       internalName: formValue(form, "internalName"),
       productType: formValue(form, "productType"),
@@ -80,6 +102,28 @@ export function ProductForm() {
       },
     };
 
+    if (!productFields.categoryId) {
+      setError("กรุณาเลือกหมวดหมู่ปลายทางที่เปิดใช้งาน");
+      setIsSubmitting(false);
+      return;
+    }
+
+    const fields = createProductFieldsSchema.safeParse(productFields);
+    if (!fields.success) {
+      setError(
+        fields.error.issues
+          .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+          .join(" • "),
+      );
+      setIsSubmitting(false);
+      return;
+    }
+    if (fields.data.status === "active" && !media.length) {
+      setError("กรุณาเพิ่มรูปสินค้าอย่างน้อย 1 รูปก่อนเผยแพร่");
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
       const uploadResult = await uploadProductMedia(
         productId,
@@ -89,40 +133,73 @@ export function ProductForm() {
       );
       uploadedPaths = uploadResult.uploadedPaths;
 
+      const payload = createProductSchema.safeParse({
+        ...fields.data,
+        media: uploadResult.media,
+      });
+      if (!payload.success) {
+        throw new ProductSubmissionError(
+          payload.error.issues.map((issue) => issue.message).join(" • "),
+        );
+      }
+
       let response: Response;
       try {
         response = await fetch(adminApiRoutes.products, {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...productFields, media: uploadResult.media }),
+          body: JSON.stringify(payload.data),
         });
       } catch {
         throw new ProductConnectionError();
       }
 
-      let body: ProductApiResponse;
+      let body: unknown;
       try {
-        body = (await response.json()) as ProductApiResponse;
+        body = await response.json();
       } catch {
+        if (!response.ok && response.status < 500) {
+          throw new ProductSubmissionError(
+            `ไม่สามารถบันทึกสินค้าได้ (${response.status})`,
+          );
+        }
         throw new ProductConnectionError();
       }
 
       if (!response.ok) {
+        const parsed = productErrorResponseSchema.safeParse(body);
+        const errorBody = parsed.success ? parsed.data : undefined;
+        const details = errorBody?.errors
+          ?.map((issue) => issue.message)
+          .join(" • ");
         throw new ProductSubmissionError(
-          body.error?.message ?? "ไม่สามารถบันทึกสินค้าได้",
+          details ||
+            errorBody?.detail ||
+            errorBody?.error?.message ||
+            "ไม่สามารถบันทึกสินค้าได้",
         );
       }
 
-      if (!body.data?.productId) throw new ProductConnectionError();
+      const created = productCreatedResponseSchema.safeParse(body);
+      if (!created.success || created.data.data.productId !== productId) {
+        throw new ProductConnectionError();
+      }
 
       router.push(
-        `/admin/products?created=${encodeURIComponent(body.data.productId)}`,
+        `/admin/products?created=${encodeURIComponent(created.data.data.productId)}`,
       );
       router.refresh();
     } catch (submissionError) {
       if (submissionError instanceof ProductSubmissionError) {
-        await removeUploadedProductMedia(uploadedPaths);
+        try {
+          await removeUploadedProductMedia(uploadedPaths);
+        } catch {
+          setError(
+            `${submissionError.message} • ล้างรูปที่อัปโหลดไม่สำเร็จ กรุณาลองใหม่ภายหลัง`,
+          );
+          return;
+        }
       }
 
       if (
@@ -149,15 +226,23 @@ export function ProductForm() {
         </div>
       ) : null}
 
-      <ProductBasicFields />
-
-      <LocalizedProductFields locale="thai" language="ไทย" number="02" />
-      <LocalizedProductFields locale="english" language="English" number="03" />
-      <ProductMediaPicker
-        value={media}
-        onChange={setMedia}
-        disabled={isSubmitting}
-      />
+      <fieldset className="product-form-fieldset" disabled={isSubmitting}>
+        <div className="product-form-layout">
+          <ProductMediaPicker
+            value={media}
+            onChange={setMedia}
+            disabled={isSubmitting}
+            number="01"
+          />
+          <ProductBasicFields categoryOptions={categoryOptions} number="02" />
+          <LocalizedProductFields locale="thai" language="ไทย" number="03" />
+          <LocalizedProductFields
+            locale="english"
+            language="English"
+            number="04"
+          />
+        </div>
+      </fieldset>
 
       <div className="form-actions">
         <Link className="button button-secondary" href="/admin/products">

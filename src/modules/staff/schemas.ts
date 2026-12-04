@@ -12,4 +12,12 @@ export const staffLoginSchema = z
   })
   .strict();
 
+export const staffLoginResponseSchema = z.object({
+  data: z.object({
+    displayName: z.string().min(1),
+    role: staffRoleSchema,
+  }),
+});
+
 export type StaffLoginInput = z.infer<typeof staffLoginSchema>;
+export type StaffLoginResponse = z.infer<typeof staffLoginResponseSchema>;

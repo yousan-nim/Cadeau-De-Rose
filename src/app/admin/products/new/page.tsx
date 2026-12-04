@@ -5,11 +5,16 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { ProductForm } from "@/components/admin/product-form";
 import { canManageProducts } from "@/lib/auth/authorize";
 import { getCurrentStaff } from "@/lib/auth/staff-session";
+import { activeCategoryLeafOptions } from "@/modules/catalog/categories";
+import { listAdminCategories } from "@/modules/catalog/service";
 
 export default async function NewProductPage() {
   const staff = await getCurrentStaff();
   if (!staff) redirect("/admin/login");
   if (!canManageProducts(staff)) redirect("/admin/products");
+
+  const categories = await listAdminCategories();
+  const categoryOptions = activeCategoryLeafOptions(categories);
 
   return (
     <AdminShell staff={staff}>
@@ -23,7 +28,7 @@ export default async function NewProductPage() {
             <p>Create a bilingual product and its first sellable SKU.</p>
           </div>
         </header>
-        <ProductForm />
+        <ProductForm categoryOptions={categoryOptions} />
       </main>
     </AdminShell>
   );

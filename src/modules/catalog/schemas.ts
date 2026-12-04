@@ -23,7 +23,7 @@ const slug = z
   .min(2)
   .max(160)
   .regex(
-    /^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u,
+    /^[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:-[\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*$/u,
     "Slug ใช้ตัวอักษร ตัวเลข และขีดกลางได้เท่านั้น",
   );
 
@@ -57,21 +57,43 @@ const productMedia = z
   })
   .strict();
 
-export const createProductSchema = z
+export const createProductFieldsSchema = z
   .object({
     productId: z.string().uuid(),
+    categoryId: z.string().uuid(),
     productCode: internalCode,
     internalName: z.string().trim().min(1).max(200),
-    productType: z.string().trim().max(80),
+    productType: z.string().trim().max(80).default(""),
     status: z.enum(productStatuses),
     sku: internalCode,
     priceBaht,
     thai: localizedProduct,
     english: localizedProduct,
-    media: z.array(productMedia).max(productMediaMaximumFiles),
   })
   .strict()
   .superRefine((product, context) => {
+    if (product.status !== "active") return;
+    for (const locale of ["thai", "english"] as const) {
+      if (!product[locale].description) {
+        context.addIssue({
+          code: "custom",
+          path: [locale, "description"],
+          message: `กรุณาใส่รายละเอียดสินค้า${locale === "thai" ? "ภาษาไทย" : "ภาษาอังกฤษ"}ก่อนเผยแพร่`,
+        });
+      }
+    }
+  });
+
+export const createProductSchema = createProductFieldsSchema
+  .safeExtend({ media: z.array(productMedia).max(productMediaMaximumFiles) })
+  .superRefine((product, context) => {
+    if (product.status === "active" && !product.media.length) {
+      context.addIssue({
+        code: "custom",
+        path: ["media"],
+        message: "กรุณาเพิ่มรูปสินค้าอย่างน้อย 1 รูปก่อนเผยแพร่",
+      });
+    }
     const mediaIds = new Set<string>();
 
     product.media.forEach((media, index) => {
